@@ -1,4 +1,6 @@
 {
+  "_inviteOnlyComment": "When inviteOnly is true, the only public page is the private invite link (/invite/<token>). Every other page redirects to invitePage.websiteUrl (our site on The Knot), or shows 404 if that is empty. The admin pages are hidden too. Set to false to bring the full site (and admin) back.",
+  "inviteOnly": true,
   "coupleNames": "Micah & Emily",
   "weddingDate": "2027-05-15",
   "weddingDateDisplay": "May 15, 2027",
