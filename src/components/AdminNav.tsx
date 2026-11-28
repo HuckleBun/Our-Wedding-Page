@@ -6,8 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 const ADMIN_LINKS = [
   { href: "/admin/rsvps", label: "RSVPs" },
   { href: "/admin/guests", label: "Guest list" },
-  { href: "/admin/email", label: "Send email" },
-  { href: "/admin/email-log", label: "Email log" },
 ];
 
 export function AdminNav() {

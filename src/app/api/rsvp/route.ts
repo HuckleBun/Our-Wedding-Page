@@ -4,7 +4,8 @@ import { sendRsvpEmails } from "@/lib/email";
 import {
   formatGuestName,
   getHousehold,
-  householdHasGuestNamed,
+  guestMatchingQuery,
+  householdMatchesQuery,
   invitedGuests,
   isValidEmail,
   nameKey,
@@ -33,15 +34,16 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const householdId = String(body.householdId || "");
-    const lookupFirstName = String(body.lookupFirstName || "").trim();
-    const lookupLastName = String(body.lookupLastName || "").trim();
+    const lookupQuery = String(
+      body.lookupQuery ?? `${body.lookupFirstName ?? ""} ${body.lookupLastName ?? ""}`
+    )
+      .trim()
+      .slice(0, 120);
 
     const household = householdId ? await getHousehold(householdId) : null;
-    // Re-check the looked-up name so a household id alone can't be used to RSVP.
-    if (
-      !household ||
-      !householdHasGuestNamed(household, lookupFirstName, lookupLastName)
-    ) {
+    // Re-check the search (a guest's full name or the party name) so a household id
+    // alone can't be used to RSVP.
+    if (!household || !householdMatchesQuery(household, lookupQuery)) {
       return NextResponse.json(
         { error: "We couldn't match your invitation. Please look up your name again." },
         { status: 403 }
@@ -112,9 +114,7 @@ export async function POST(request: Request) {
     ]);
 
     const updated = (await getHousehold(householdId))!;
-    const responder =
-      guests.find((g) => g.nameKey === nameKey(lookupFirstName, lookupLastName)) ??
-      guests[0];
+    const responder = guestMatchingQuery(household, lookupQuery) ?? guests[0];
 
     try {
       await sendRsvpEmails({

@@ -1,12 +1,16 @@
 {
   "_inviteOnlyComment": "When inviteOnly is true, the only public page is the private invite link (/invite/<token>). Every other page redirects to invitePage.websiteUrl (our site on The Knot), or shows 404 if that is empty. The admin pages are hidden too. Set to false to bring the full site (and admin) back.",
-  "inviteOnly": true,
+  "inviteOnly": false,
+  "_contentComment": "Text for the public pages. Leave a value empty (\"\") to show the 'to be announced' wording or hide that item; fill it in when you know it. rsvpDeadline is a display date like \"April 1, 2027\".",
   "coupleNames": "Micah & Emily",
   "weddingDate": "2027-05-15",
   "weddingDateDisplay": "May 15, 2027",
+  "rsvpDeadline": "",
   "venue": {
     "name": "",
-    "city": "Gardner, KS"
+    "address": "",
+    "city": "Gardner, KS",
+    "cityLong": "Gardner, Kansas"
   },
   "home": {
     "headline": "We're getting married!",
@@ -14,33 +18,61 @@
     "dateLine1": "May 15",
     "dateLine2": "2027",
     "locationLine1": "Gardner",
-    "locationLine2": "Kansas"
+    "locationLine2": "Kansas",
+    "script": "We’re getting married",
+    "story": {
+      "title": "How it all began",
+      "body": ""
+    },
+    "ceremonyTime": "",
+    "attire": {
+      "title": "",
+      "body": ""
+    }
   },
   "details": {
     "lead": "Everything you need to know for the big day.",
-    "sections": [
+    "schedule": [
+      { "time": "", "title": "Ceremony", "note": "" },
+      { "time": "", "title": "Cocktail hour", "note": "" },
+      { "time": "", "title": "Dinner & toasts", "note": "" },
+      { "time": "", "title": "Dancing", "note": "Wear comfortable shoes" }
+    ],
+    "faq": [
       {
-        "title": "Ceremony",
-        "body": "Time and location to be announced."
+        "question": "When should I RSVP?",
+        "answer": "Please let us know using the RSVP button at the top of the page."
       },
       {
-        "title": "Reception",
-        "body": "Dinner, drinks, and dancing to follow the ceremony. Details to come."
+        "question": "Can I bring a guest?",
+        "answer": "Your RSVP will show everyone included in your invitation. If you have a plus-one, you’ll see it there."
       },
-      {
-        "title": "Attire",
-        "body": "Dress code to be announced."
-      },
-      {
-        "title": "Travel & Accommodations",
-        "body": "Hotel and travel recommendations coming soon."
-      }
+      { "question": "Are kids welcome?", "answer": "" },
+      { "question": "Is there parking at the venue?", "answer": "" },
+      { "question": "Is the wedding indoors or outdoors?", "answer": "" }
     ]
   },
+  "travel": {
+    "lead": "Gardner sits just southwest of Kansas City. Here’s how to get here and where to stay.",
+    "airport": {
+      "title": "Kansas City International (MCI)",
+      "body": "The closest major airport."
+    },
+    "driving": {
+      "title": "Parking & directions",
+      "body": ""
+    },
+    "hotels": [],
+    "_hotelsExample": { "name": "Hotel name", "address": "Address", "distance": "10 minutes from the venue", "block": "Room block: $000/night · Book by April 1", "url": "https://..." },
+    "favorites": [],
+    "_favoritesExample": { "label": "EAT", "name": "Restaurant name", "note": "Why you love it" }
+  },
   "registry": {
-    "lead": "Your presence is the greatest gift. If you wish to give something, follow the link below to our wedding registry.",
+    "lead": "Your presence is the greatest gift. If you wish to give something, we’ve put together a registry below.",
     "amazonUrl": "https://www.amazon.com/wedding/guest-view/CR9FBTHZ29JU",
-    "linkLabel": "View our Amazon registry"
+    "linkLabel": "View our Amazon registry",
+    "cardBody": "Home goods and a few things we’ve had our eye on.",
+    "note": "Gifts can be shipped to us directly from the registry. Please don’t feel you need to bring anything to the wedding."
   },
   "invitePage": {
     "_comment": "Private page at /invite/<INVITE_PAGE_TOKEN>. mode picks the wording below (saveTheDate or invitation). layout: \"floral\" (wine floral card), \"photo\" (beach photo card) or \"plain\". rsvpUrl is where the RSVP button goes; leave it empty to use this site's /rsvp page. websiteUrl is where \"Visit our wedding website\" goes; leave it empty to use this site's home page.",
@@ -48,7 +80,8 @@
     "layout": "floral",
     "photo": "/images/save-the-date.jpg",
     "background": "/images/invite-floral.webp",
-    "rsvpUrl": "https://www.theknot.com/us/micah-duehring-and-emily-crosby-2027-05-15/rsvp",
+    "rsvpUrl": "",
+    "_rsvpUrlKnot": "https://www.theknot.com/us/micah-duehring-and-emily-crosby-2027-05-15/rsvp",
     "websiteUrl": "https://www.theknot.com/micahemily2027",
     "saveTheDate": {
       "eyebrow": "You’re Invited",

@@ -186,6 +186,71 @@ export async function findHouseholdsByGuestName(
   });
 }
 
+/**
+ * Normalizes a party name or search so "The Smith Family", "smith family" and "Smith"
+ * compare equal. Filler words (the, family, household, and, &) are ignored.
+ */
+export function partyKey(text: string): string {
+  return nameKey(text, "")
+    .replace(/&/g, " ")
+    .replace(/[^a-z0-9' ]/g, " ")
+    .split(" ")
+    .filter((w) => w && !["the", "family", "household", "and", "party"].includes(w))
+    .join(" ");
+}
+
+/** Possible guest-name keys for a typed full name ("Mary Ann Smith" tries both splits). */
+function guestKeysForQuery(query: string): string[] {
+  const words = nameKey(query, "").split(" ").filter(Boolean);
+  if (words.length < 2) return [];
+  const keys = new Set<string>();
+  for (let i = 1; i < words.length; i++) {
+    keys.add(nameKey(words.slice(0, i).join(" "), words.slice(i).join(" ")));
+  }
+  return [...keys];
+}
+
+/**
+ * Finds households for a guest's search: an exact full name of an invited guest, or the
+ * exact party (household) name. Exact matches only, so the guest list can't be browsed.
+ */
+export async function findHouseholdsByQuery(query: string): Promise<HouseholdWithGuests[]> {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+
+  const guestKeys = guestKeysForQuery(trimmed);
+  const byGuest = guestKeys.length
+    ? await prisma.household.findMany({
+        where: { guests: { some: { nameKey: { in: guestKeys }, isPlusOne: false } } },
+        include: { guests: guestOrder },
+      })
+    : [];
+
+  const wanted = partyKey(trimmed);
+  const byParty = wanted
+    ? (
+        await prisma.household.findMany({ include: { guests: guestOrder } })
+      ).filter((h) => partyKey(h.name) === wanted)
+    : [];
+
+  const seen = new Set<string>();
+  return [...byGuest, ...byParty].filter((h) => !seen.has(h.id) && seen.add(h.id));
+}
+
+/** True when a search (full name or party name) legitimately points at this household. */
+export function householdMatchesQuery(household: HouseholdWithGuests, query: string): boolean {
+  const keys = new Set(guestKeysForQuery(query));
+  if (invitedGuests(household).some((g) => keys.has(g.nameKey))) return true;
+  const wanted = partyKey(query);
+  return Boolean(wanted) && partyKey(household.name) === wanted;
+}
+
+/** The invited guest whose name was searched, if the search was a person's name. */
+export function guestMatchingQuery(household: HouseholdWithGuests, query: string) {
+  const keys = new Set(guestKeysForQuery(query));
+  return invitedGuests(household).find((g) => keys.has(g.nameKey));
+}
+
 export function householdHasGuestNamed(
   household: HouseholdWithGuests,
   firstName: string,

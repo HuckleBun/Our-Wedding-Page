@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { findHouseholdsByGuestName } from "@/lib/households";
+import { findHouseholdsByQuery } from "@/lib/households";
 import { toPublicHousehold } from "@/lib/public-household";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -16,22 +16,23 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const firstName = String(body.firstName || "").trim();
-    const lastName = String(body.lastName || "").trim();
+    const query = String(body.query ?? `${body.firstName ?? ""} ${body.lastName ?? ""}`)
+      .trim()
+      .slice(0, 120);
 
-    if (!firstName || !lastName) {
+    if (!query) {
       return NextResponse.json(
-        { error: "Please enter your first and last name." },
+        { error: "Please enter your full name or your party’s name." },
         { status: 400 }
       );
     }
 
-    const households = await findHouseholdsByGuestName(firstName, lastName);
+    const households = await findHouseholdsByQuery(query);
     if (households.length === 0) {
       return NextResponse.json(
         {
           error:
-            "We couldn't find that name on our guest list. Try your full first name instead of a nickname (for example, Robert instead of Bob), or reach out to us if you think something's wrong.",
+            "We couldn’t find that on our guest list. Try your first and last name (use your full first name, like Robert instead of Bob), or your party’s name. Reach out to us if you think something’s wrong.",
         },
         { status: 404 }
       );

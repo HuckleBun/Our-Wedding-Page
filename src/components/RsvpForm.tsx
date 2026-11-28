@@ -24,7 +24,7 @@ async function postJson(url: string, body: unknown) {
 
 export function RsvpForm() {
   const [step, setStep] = useState<Step>("lookup");
-  const [lookup, setLookup] = useState({ firstName: "", lastName: "" });
+  const [query, setQuery] = useState("");
   const [matches, setMatches] = useState<PublicHousehold[]>([]);
   const [household, setHousehold] = useState<PublicHousehold | null>(null);
   const [answers, setAnswers] = useState<Record<string, boolean | undefined>>({});
@@ -57,7 +57,7 @@ export function RsvpForm() {
     setBusy(true);
     setError("");
     try {
-      const json = await postJson("/api/rsvp/lookup", lookup);
+      const json = await postJson("/api/rsvp/lookup", { query });
       const found: PublicHousehold[] = json.households;
       if (found.length === 1) {
         openHousehold(found[0]);
@@ -89,8 +89,7 @@ export function RsvpForm() {
     try {
       const json = await postJson("/api/rsvp", {
         householdId: household.id,
-        lookupFirstName: lookup.firstName,
-        lookupLastName: lookup.lastName,
+        lookupQuery: query,
         responses: household.guests.map((g) => ({
           guestId: g.id,
           attending: answers[g.id],
@@ -124,28 +123,19 @@ export function RsvpForm() {
     return (
       <form className="form panel" onSubmit={onLookup}>
         <p className="rsvp-intro">
-          Enter your first and last name. If you&apos;re responding for your household,
-          anyone&apos;s name will bring up your whole party.
+          Search for your full name or your party&apos;s name. Anyone&apos;s name in your
+          party will bring up everyone on your invitation.
         </p>
         {errorNotice}
         <div className="field">
-          <label htmlFor="lookupFirstName">First name</label>
+          <label htmlFor="lookupQuery">Your name or party name</label>
           <input
-            id="lookupFirstName"
-            value={lookup.firstName}
-            onChange={(e) => setLookup({ ...lookup, firstName: e.target.value })}
+            id="lookupQuery"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="e.g. Jane Smith"
             required
-            autoComplete="given-name"
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="lookupLastName">Last name</label>
-          <input
-            id="lookupLastName"
-            value={lookup.lastName}
-            onChange={(e) => setLookup({ ...lookup, lastName: e.target.value })}
-            required
-            autoComplete="family-name"
+            autoComplete="name"
           />
         </div>
         <button type="submit" className="btn btn-primary" disabled={busy}>
@@ -159,7 +149,7 @@ export function RsvpForm() {
     return (
       <div className="form panel">
         <p className="rsvp-intro">
-          We found more than one invitation with that name. Which one is yours?
+          We found more than one invitation for that search. Which one is yours?
         </p>
         {matches.map((h) => (
           <button
@@ -168,7 +158,10 @@ export function RsvpForm() {
             className="btn rsvp-choice"
             onClick={() => openHousehold(h)}
           >
-            {h.guests.map((g) => `${g.firstName} ${g.lastName}`).join(", ")}
+            <span className="rsvp-choice-name">{h.name}</span>
+            <span className="rsvp-choice-guests">
+              {h.guests.map((g) => `${g.firstName} ${g.lastName}`).join(", ")}
+            </span>
           </button>
         ))}
         <button type="button" className="btn btn-ghost" onClick={startOver}>

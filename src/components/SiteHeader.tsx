@@ -7,6 +7,7 @@ import { FloralDivider } from "@/components/FloralDivider";
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/details", label: "Details" },
+  { href: "/travel", label: "Travel" },
   { href: "/registry", label: "Registry" },
   { href: "/rsvp", label: "RSVP" },
 ];
