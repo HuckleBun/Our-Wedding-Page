@@ -11,7 +11,7 @@ export default async function AdminGuestsPage() {
 
   if (!authed) {
     return (
-      <AdminShell title="Admin — Guest list" lead="Sign in to manage your guest list.">
+      <AdminShell title="Guest list" lead="Sign in to manage your guest list.">
         <AdminLoginForm />
       </AdminShell>
     );
@@ -21,7 +21,7 @@ export default async function AdminGuestsPage() {
 
   return (
     <AdminShell
-      title="Admin — Guest list"
+      title="Guest list"
       lead="Only people on this list can RSVP. Group guests who RSVP together into one household."
     >
       <AdminGuestList

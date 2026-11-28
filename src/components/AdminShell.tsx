@@ -1,5 +1,5 @@
 import { AdminNav } from "@/components/AdminNav";
-import { PageHeader } from "@/components/PageHeader";
+import { scriptFont } from "@/lib/fonts";
 
 type AdminShellProps = {
   title: string;
@@ -9,10 +9,17 @@ type AdminShellProps = {
 
 export function AdminShell({ title, lead, children }: AdminShellProps) {
   return (
-    <div className="container">
-      <PageHeader title={title} lead={lead} />
-      <AdminNav />
-      {children}
-    </div>
+    <>
+      <section className="wf-floral wf-admin-hero">
+        <div className="wf-admin-hero-inner">
+          <h1 className={`wf-script wf-admin-title ${scriptFont.className}`}>{title}</h1>
+          {lead ? <p className="wf-admin-lead">{lead}</p> : null}
+        </div>
+      </section>
+      <div className="container wf-admin-body">
+        <AdminNav />
+        {children}
+      </div>
+    </>
   );
 }

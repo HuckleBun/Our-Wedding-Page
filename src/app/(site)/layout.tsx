@@ -1,8 +1,9 @@
-import { SiteHeader } from "@/components/SiteHeader";
+import Link from "next/link";
+import { scriptFont } from "@/lib/fonts";
 import { getSite } from "@/lib/site";
 
-/** Layout for the public site and admin: header, nav, and main content area. */
-export default function SiteLayout({
+/** Layout for the admin pages: the wine theme with a slim admin header. */
+export default function AdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -10,9 +11,19 @@ export default function SiteLayout({
   const site = getSite();
 
   return (
-    <>
-      <SiteHeader coupleNames={site.coupleNames} />
-      <main>{children}</main>
-    </>
+    <div className="wf-site wf-admin">
+      <header className="wf-header">
+        <Link href="/admin" className="wf-admin-brand">
+          <span className={`wf-header-brand ${scriptFont.className}`}>{site.coupleNames}</span>
+          <span className="wf-eyebrow wf-admin-badge">Admin</span>
+        </Link>
+        <nav className="wf-nav" aria-label="Site">
+          <Link href="/" className="wf-nav-link">
+            View the website →
+          </Link>
+        </nav>
+      </header>
+      <main className="wf-main">{children}</main>
+    </div>
   );
 }

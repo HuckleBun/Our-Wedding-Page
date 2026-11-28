@@ -13,7 +13,7 @@ export default async function AdminRsvpsPage() {
 
   if (!authed) {
     return (
-      <AdminShell title="Admin — RSVPs" lead="Sign in to view guest responses.">
+      <AdminShell title="RSVPs" lead="Sign in to view guest responses.">
         <AdminLoginForm />
       </AdminShell>
     );
@@ -22,7 +22,7 @@ export default async function AdminRsvpsPage() {
   const households = await listHouseholds();
 
   return (
-    <AdminShell title="Admin — RSVPs" lead="Guest responses for your wedding.">
+    <AdminShell title="RSVPs" lead="Guest responses for your wedding.">
       <AdminRsvpTable
         households={households.map(serializeHousehold)}
         summary={summarizeHouseholds(households)}

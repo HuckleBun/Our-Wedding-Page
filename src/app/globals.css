@@ -2257,6 +2257,178 @@ body:has(.wf-site) {
   background: rgba(20, 3, 7, 0.5);
 }
 
+/* ---- Admin: same wine theme. The admin components use the shared color
+   variables, so redefining them here recolors every panel, table and form. ---- */
+
+.wf-admin {
+  --bg: #24080e;
+  --surface: #36101a;
+  --border: rgba(246, 236, 223, 0.26);
+  --text: #f6ecdf;
+  --muted: rgba(246, 236, 223, 0.78);
+  --accent: #f6ecdf;
+  --accent-hover: #f6ecdf;
+  --accent-muted: rgba(246, 236, 223, 0.1);
+  --danger: #ffb3b3;
+  --shadow: none;
+  color-scheme: dark;
+  font-family: var(--font-source-sans), system-ui, sans-serif;
+}
+
+.wf-admin-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+  text-decoration: none;
+}
+
+.wf-admin-badge {
+  padding: 3px 8px;
+  border: 1px solid rgba(246, 236, 223, 0.45);
+  letter-spacing: 0.24em;
+}
+
+.wf-admin-hero-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 52px) 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.wf-admin-title {
+  font-size: clamp(44px, 6vw, 64px);
+}
+
+.wf-admin-lead {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 20px;
+  font-style: italic;
+  color: rgba(246, 236, 223, 0.9);
+}
+
+.wf-admin-body {
+  padding-top: 28px;
+  padding-bottom: 72px;
+}
+
+.wf-admin .panel {
+  border-color: rgba(246, 236, 223, 0.24);
+}
+
+.wf-admin .panel h2,
+.wf-admin .admin-text-head h2 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.wf-admin .page-lead {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 20px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* Tabs and buttons */
+
+.wf-admin .admin-nav-link {
+  background: transparent;
+  color: var(--muted);
+}
+
+.wf-admin .admin-nav-link.active {
+  background: #f6ecdf;
+  border-color: #f6ecdf;
+  color: #5a1420;
+}
+
+.wf-admin .btn {
+  min-height: 40px;
+  background: transparent;
+}
+
+.wf-admin .btn:hover {
+  background: var(--accent-muted);
+}
+
+.wf-admin .btn-primary,
+.wf-admin .btn-primary:disabled:hover {
+  background: #f6ecdf;
+  border-color: #f6ecdf;
+  color: #5a1420;
+}
+
+.wf-admin .btn-primary:hover {
+  background: transparent;
+  color: #f6ecdf;
+}
+
+.wf-admin .btn:disabled:hover {
+  background: transparent;
+}
+
+.wf-admin a.btn {
+  text-decoration: none;
+}
+
+/* Stat cards / tabs */
+
+.wf-admin .admin-stat-value {
+  font-size: 38px;
+}
+
+.wf-admin .admin-stat-tab.is-active {
+  background: #f6ecdf;
+  border-color: #f6ecdf;
+}
+
+.wf-admin .admin-stat-tab.is-active .admin-stat-value,
+.wf-admin .admin-stat-tab.is-active .admin-stat-label {
+  color: #5a1420;
+}
+
+/* Tables */
+
+.wf-admin .admin-table th {
+  background: rgba(246, 236, 223, 0.08);
+  color: var(--muted);
+}
+
+.wf-admin .admin-table tbody tr:hover td {
+  background: rgba(246, 236, 223, 0.04);
+}
+
+/* Form controls */
+
+.wf-admin .field input,
+.wf-admin .field select,
+.wf-admin .field textarea,
+.wf-admin select {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.wf-admin select option {
+  background: #24080e;
+  color: #f6ecdf;
+}
+
+.wf-admin input[type="radio"],
+.wf-admin input[type="checkbox"] {
+  accent-color: #f6ecdf;
+}
+
+.wf-admin .notice {
+  background: rgba(20, 3, 7, 0.5);
+}
+
 /* ---- Footer ---- */
 
 .wf-footer {
