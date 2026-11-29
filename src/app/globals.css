@@ -1588,7 +1588,7 @@ main {
 }
 
 /* =====================================================================
-   Public site: wine floral theme (Home, Details, Travel, Registry).
+   Public site: wine floral theme (Home, Details, Registry).
    Everything is scoped under .wf-site; admin pages keep the light theme.
    ===================================================================== */
 
@@ -1927,7 +1927,7 @@ body:has(.wf-site) {
   color: var(--wf-cream-90);
 }
 
-/* ---- Page title band (Details, Travel, Registry) ---- */
+/* ---- Page title band (Details, Registry) ---- */
 
 .wf-page-hero-inner {
   max-width: 760px;

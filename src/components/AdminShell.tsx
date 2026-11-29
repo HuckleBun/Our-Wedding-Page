@@ -1,4 +1,5 @@
 import { AdminNav } from "@/components/AdminNav";
+import { isAdminSession } from "@/lib/auth";
 import { scriptFont } from "@/lib/fonts";
 
 type AdminShellProps = {
@@ -7,7 +8,9 @@ type AdminShellProps = {
   children: React.ReactNode;
 };
 
-export function AdminShell({ title, lead, children }: AdminShellProps) {
+export async function AdminShell({ title, lead, children }: AdminShellProps) {
+  const authed = await isAdminSession();
+
   return (
     <>
       <section className="wf-floral wf-admin-hero">
@@ -17,7 +20,7 @@ export function AdminShell({ title, lead, children }: AdminShellProps) {
         </div>
       </section>
       <div className="container wf-admin-body">
-        <AdminNav />
+        {authed ? <AdminNav /> : null}
         {children}
       </div>
     </>

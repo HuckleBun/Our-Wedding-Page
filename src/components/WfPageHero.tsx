@@ -1,7 +1,7 @@
 import { FloralDivider } from "@/components/FloralDivider";
 import { scriptFont } from "@/lib/fonts";
 
-/** Floral title band at the top of Details, Travel and Registry. */
+/** Floral title band at the top of Details and Registry. */
 export function WfPageHero({ title, lead }: { title: string; lead: string }) {
   return (
     <section className="wf-floral wf-page-hero">

@@ -6,8 +6,8 @@ import site from "@/data/site.json";
  * invite link works. Nothing is deleted; flip the flag to false to bring everything back.
  *
  * Only /invite/<token> (the digital invitation; its own token check still applies) is
- * reachable. Everything else, admin included, redirects to our wedding website on
- * The Knot (invitePage.websiteUrl), and API routes return 404. To use the admin again,
+ * reachable. Everything else, admin included, redirects to invitePage.websiteUrl (or 404s
+ * if it is empty), and API routes return 404. To use the admin again,
  * set inviteOnly to false.
  */
 function isAllowed(pathname: string): boolean {

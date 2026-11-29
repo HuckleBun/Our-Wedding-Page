@@ -1,5 +1,5 @@
 {
-  "_inviteOnlyComment": "When inviteOnly is true, the only public page is the private invite link (/invite/<token>). Every other page redirects to invitePage.websiteUrl (our site on The Knot), or shows 404 if that is empty. The admin pages are hidden too. Set to false to bring the full site (and admin) back.",
+  "_inviteOnlyComment": "When inviteOnly is true, the only public page is the private invite link (/invite/<token>). Every other page redirects to invitePage.websiteUrl, or shows 404 if that is empty. The admin pages are hidden too. Set to false to bring the full site (and admin) back.",
   "inviteOnly": false,
   "_contentComment": "Text for the public pages. Leave a value empty (\"\") to show the 'to be announced' wording or hide that item; fill it in when you know it. rsvpDeadline is a display date like \"April 1, 2027\".",
   "coupleNames": "Micah & Emily",
@@ -7,7 +7,7 @@
   "weddingDateDisplay": "May 15, 2027",
   "rsvpDeadline": "",
   "venue": {
-    "name": "",
+    "name": "Fellowship Bible Church",
     "address": "",
     "city": "Gardner, KS",
     "cityLong": "Gardner, Kansas"
@@ -24,55 +24,40 @@
       "title": "How it all began",
       "body": ""
     },
-    "ceremonyTime": "",
+    "ceremonyTime": "4:00 PM",
     "attire": {
-      "title": "",
-      "body": ""
+      "title": "Formal, in darker colors",
+      "body": "Black, charcoal, deep green, burgundy or plum. Please avoid white, ivory, cream, and bright or pastel colors."
     }
   },
   "details": {
     "lead": "Everything you need to know for the big day.",
     "schedule": [
-      { "time": "", "title": "Ceremony", "note": "" },
+      { "time": "4:00 PM", "title": "Ceremony", "note": "" },
       { "time": "", "title": "Cocktail hour", "note": "" },
       { "time": "", "title": "Dinner & toasts", "note": "" },
       { "time": "", "title": "Dancing", "note": "Wear comfortable shoes" }
     ],
     "faq": [
       {
-        "question": "When should I RSVP?",
-        "answer": "Please let us know using the RSVP button at the top of the page."
+        "question": "When’s the RSVP deadline?",
+        "answer": "We kindly ask that you RSVP by April 15. If we haven't heard from you by April 15, we'll assume you're unable to attend."
       },
       {
-        "question": "Can I bring a guest?",
-        "answer": "Your RSVP will show everyone included in your invitation. If you have a plus-one, you’ll see it there."
+        "question": "What’s the wedding dress code?",
+        "answer": "We're planning an elegant evening and would love for our guests to dress up. We're asking everyone to wear darker colors such as black, charcoal, deep green, burgundy, or plum. For women, floor-length gowns or elegant formal dresses are perfect. For men, business casual is welcome: dark dress pants or a dark suit with a collared shirt or blazer. We kindly ask guests to avoid white, ivory, and cream, as well as bright or pastel colors, so the evening stays cohesive. We can't wait to celebrate with you all dressed up!"
       },
-      { "question": "Are kids welcome?", "answer": "" },
-      { "question": "Is there parking at the venue?", "answer": "" },
-      { "question": "Is the wedding indoors or outdoors?", "answer": "" }
+      { "question": "What time should I arrive at the ceremony?", "answer": "Plan to arrive roughly 20-30 minutes before the ceremony, seated by 3:50pm." },
+      { "question": "Is there a gift registry?", "answer": "Yes. You can navigate to the 'Registry' tab at the top of the page." },
+      { "question": "Is the wedding indoors or outdoors?", "answer": "Ceremony outdoors if weather permits, reception indoors." }
     ]
-  },
-  "travel": {
-    "lead": "Gardner sits just southwest of Kansas City. Here’s how to get here and where to stay.",
-    "airport": {
-      "title": "Kansas City International (MCI)",
-      "body": "The closest major airport."
-    },
-    "driving": {
-      "title": "Parking & directions",
-      "body": ""
-    },
-    "hotels": [],
-    "_hotelsExample": { "name": "Hotel name", "address": "Address", "distance": "10 minutes from the venue", "block": "Room block: $000/night · Book by April 1", "url": "https://..." },
-    "favorites": [],
-    "_favoritesExample": { "label": "EAT", "name": "Restaurant name", "note": "Why you love it" }
   },
   "registry": {
     "lead": "Your presence is the greatest gift. If you wish to give something, we’ve put together a registry below.",
     "amazonUrl": "https://www.amazon.com/wedding/guest-view/CR9FBTHZ29JU",
     "linkLabel": "View our Amazon registry",
     "cardBody": "Home goods and a few things we’ve had our eye on.",
-    "note": "Gifts can be shipped to us directly from the registry. Please don’t feel you need to bring anything to the wedding."
+    "note": "Anything purchased through our Amazon registry is shipped straight to us, so there’s no need to bring gifts to the wedding."
   },
   "invitePage": {
     "_comment": "Private page at /invite/<INVITE_PAGE_TOKEN>. mode picks the wording below (saveTheDate or invitation). layout: \"floral\" (wine floral card), \"photo\" (beach photo card) or \"plain\". rsvpUrl is where the RSVP button goes; leave it empty to use this site's /rsvp page. websiteUrl is where \"Visit our wedding website\" goes; leave it empty to use this site's home page.",
@@ -81,8 +66,7 @@
     "photo": "/images/save-the-date.jpg",
     "background": "/images/invite-floral.webp",
     "rsvpUrl": "",
-    "_rsvpUrlKnot": "https://www.theknot.com/us/micah-duehring-and-emily-crosby-2027-05-15/rsvp",
-    "websiteUrl": "https://www.theknot.com/micahemily2027",
+    "websiteUrl": "",
     "saveTheDate": {
       "eyebrow": "You’re Invited",
       "message": "We're getting married! We hope you'll celebrate with us.",
