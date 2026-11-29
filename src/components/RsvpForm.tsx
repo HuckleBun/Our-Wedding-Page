@@ -266,7 +266,7 @@ export function RsvpForm() {
               Regretfully declines
             </label>
           </div>
-          {answers[guest.id] === true ? (
+          {answers[guest.id] !== false ? (
             <div className="field rsvp-dietary">
               <label htmlFor={`dietary_${guest.id}`}>
                 Dietary restrictions or allergies (optional)
@@ -375,7 +375,7 @@ export function RsvpForm() {
       <fieldset className="rsvp-address">
         <legend className="rsvp-address-title">Mailing address</legend>
         <p className="rsvp-address-note">
-          So we can send you a thank-you note. We&apos;ll only use it for that.
+          So we can send you a thank-you note.
         </p>
         {editAddress ? (
           <>
