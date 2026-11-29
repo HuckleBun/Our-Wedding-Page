@@ -55,6 +55,7 @@ function downloadAddressCsv(households: SerializedHousehold[]) {
     "State",
     "ZIP / postal code",
     "Country",
+    "Dietary needs",
   ];
   const rows = households.map((h) => [
     h.name,
@@ -66,6 +67,10 @@ function downloadAddressCsv(households: SerializedHousehold[]) {
     h.address?.state ?? "",
     h.address?.postalCode ?? "",
     h.address?.country ?? "",
+    h.guests
+      .filter((g) => g.attending && g.dietary)
+      .map((g) => `${g.firstName} ${g.lastName}: ${g.dietary}`)
+      .join("; "),
   ]);
   const csv = [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
   // BOM so Excel reads accented names correctly.

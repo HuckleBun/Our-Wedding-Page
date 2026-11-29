@@ -192,6 +192,10 @@ export async function sendRsvpEmails(rsvp: {
   email: string | null;
   attendingNames: string[];
   declinedNames: string[];
+  /** "Name: needs" for each attending guest who entered dietary needs. */
+  dietaryNeeds: string[];
+  /** Envelope lines for the household's mailing address, if any. */
+  mailingAddress: string[];
   message: string | null;
 }) {
   const base = getBaseTemplateVars();
@@ -205,6 +209,8 @@ export async function sendRsvpEmails(rsvp: {
     guestCount: String(rsvp.attendingNames.length),
     attendingNames: rsvp.attendingNames.join(", ") || "(none)",
     declinedNames: rsvp.declinedNames.join(", ") || "(none)",
+    dietaryNeeds: rsvp.dietaryNeeds.join("; ") || "(none)",
+    mailingAddress: rsvp.mailingAddress.join(", ") || "(none)",
     guestMessage: rsvp.message || "(none)",
   };
 

@@ -207,6 +207,15 @@ export function RsvpForm() {
             {declined.map((g) => `${g.firstName} ${g.lastName}`).join(", ")}
           </p>
         ) : null}
+        {attending.some((g) => g.dietary) ? (
+          <p>
+            <strong>Dietary needs:</strong>{" "}
+            {attending
+              .filter((g) => g.dietary)
+              .map((g) => `${g.firstName}: ${g.dietary}`)
+              .join("; ")}
+          </p>
+        ) : null}
         <button
           type="button"
           className="btn btn-ghost"

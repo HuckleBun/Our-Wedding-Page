@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addressColumns, addressFromRow, parseAddress } from "@/lib/address";
+import { addressColumns, addressFromRow, addressLines, parseAddress } from "@/lib/address";
 import { prisma } from "@/lib/db";
 import { sendRsvpEmails } from "@/lib/email";
 import {
@@ -149,6 +149,13 @@ export async function POST(request: Request) {
         declinedNames: updated.guests
           .filter((g) => g.attending === false)
           .map(formatGuestName),
+        dietaryNeeds: updated.guests
+          .filter((g) => g.attending && g.dietary)
+          .map((g) => `${formatGuestName(g)}: ${g.dietary}`),
+        mailingAddress: (() => {
+          const a = addressFromRow(updated);
+          return a ? addressLines(a) : [];
+        })(),
         message,
       });
     } catch (emailErr) {

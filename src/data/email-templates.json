@@ -1,11 +1,11 @@
 {
   "rsvpConfirmation": {
     "subject": "RSVP received — {{coupleNames}}",
-    "body": "Hi {{greeting}},\n\nThank you for your RSVP! Here's what we have:\n\nAttending: {{attendingNames}}\nNot attending: {{declinedNames}}\n\nWedding date: {{weddingDate}}\nLocation: {{venueCity}}\n\nNeed to change something? Look up your name again at {{rsvpUrl}} and update your response.\n\nWith love,\n{{coupleNames}}"
+    "body": "Hi {{greeting}},\n\nThank you for your RSVP! Here's what we have:\n\nAttending: {{attendingNames}}\nNot attending: {{declinedNames}}\nDietary needs: {{dietaryNeeds}}\n\nWedding date: {{weddingDate}}\nLocation: {{venueCity}}\n\nNeed to change something? Look up your name again at {{rsvpUrl}} and update your response.\n\nWith love,\n{{coupleNames}}"
   },
   "rsvpNotification": {
     "subject": "RSVP from {{householdName}}",
-    "body": "{{firstName}} {{lastName}} submitted an RSVP for {{householdName}}:\n\nAttending ({{guestCount}}): {{attendingNames}}\nNot attending: {{declinedNames}}\nEmail: {{guestEmail}}\nMessage: {{guestMessage}}\n\nView all RSVPs: {{adminRsvpUrl}}"
+    "body": "{{firstName}} {{lastName}} submitted an RSVP for {{householdName}}:\n\nAttending ({{guestCount}}): {{attendingNames}}\nNot attending: {{declinedNames}}\nDietary needs: {{dietaryNeeds}}\nMailing address: {{mailingAddress}}\nMessage: {{guestMessage}}\n\nView all RSVPs: {{adminRsvpUrl}}"
   },
   "saveTheDate": {
     "subject": "Save the Date — {{coupleNames}}",

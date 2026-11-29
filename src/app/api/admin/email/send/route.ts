@@ -167,6 +167,8 @@ export async function PUT(request: Request) {
     householdName: "Jane & John Doe",
     attendingNames: "Jane Doe, John Doe",
     declinedNames: "(none)",
+    dietaryNeeds: "Jane Doe: Vegetarian",
+    mailingAddress: "123 Main St, Gardner, KS 66030",
     firstName: String(body.firstName || "Jane"),
     lastName: String(body.lastName || "Doe"),
     guestEmail: String(body.guestEmail || "jane@example.com"),
