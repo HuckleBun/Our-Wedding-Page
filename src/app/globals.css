@@ -381,6 +381,104 @@ main {
   text-align: left;
 }
 
+.rsvp-dietary {
+  margin-top: 12px;
+}
+
+/* ---- Mailing address (RSVP form + admin household form) ---- */
+.rsvp-address {
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rsvp-address-title {
+  padding: 0 6px;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.rsvp-address-note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.rsvp-address-onfile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rsvp-address-toggle {
+  align-self: flex-start;
+}
+
+.address-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.address-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.address-fields select {
+  width: 100%;
+}
+
+.address-intl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .address-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .address-city {
+    grid-column: 1 / -1;
+  }
+}
+
+.wf-rsvp .rsvp-address-note {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 18px;
+  font-style: italic;
+}
+
+.wf-rsvp .field select {
+  min-height: 48px;
+  font-size: 17px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.wf-rsvp select option {
+  background: #2a0a10;
+  color: #f6ecdf;
+}
+
+.wf-rsvp input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #f6ecdf;
+}
+
 .rsvp-done p {
   margin: 0;
 }
@@ -1068,6 +1166,11 @@ main {
 
 .admin-nowrap {
   white-space: nowrap;
+}
+
+.admin-address {
+  min-width: 170px;
+  line-height: 1.4;
 }
 
 .admin-text-launch {

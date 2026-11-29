@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { addressColumns, addressFromRow, parseAddress } from "@/lib/address";
 import { prisma } from "@/lib/db";
 import { sendRsvpEmails } from "@/lib/email";
 import {
@@ -18,6 +19,11 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 const SUBMITS_PER_WINDOW = 20;
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_MESSAGE_LENGTH = 2000;
+const MAX_DIETARY_LENGTH = 200;
+
+function cleanDietary(raw: unknown): string | null {
+  return String(raw ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_DIETARY_LENGTH) || null;
+}
 
 function badRequest(error: string) {
   return NextResponse.json({ error }, { status: 400 });
@@ -52,10 +58,12 @@ export async function POST(request: Request) {
 
     // Every invited guest needs a yes/no.
     const answers = new Map<string, boolean>();
+    const dietary = new Map<string, string | null>();
     if (Array.isArray(body.responses)) {
       for (const r of body.responses) {
         if (r && typeof r === "object" && typeof r.attending === "boolean") {
           answers.set(String(r.guestId), r.attending);
+          dietary.set(String(r.guestId), r.attending ? cleanDietary(r.dietary) : null);
         }
       }
     }
@@ -65,6 +73,9 @@ export async function POST(request: Request) {
     }
 
     const plusOnes = parseGuestNames(body.plusOneGuests, household.plusOnes);
+    const plusOneDietary: (string | null)[] = Array.isArray(body.plusOneGuests)
+      ? body.plusOneGuests.map((p: { dietary?: unknown } | null) => cleanDietary(p?.dietary))
+      : [];
     if (plusOnes === null) {
       return badRequest(
         household.plusOnes > 0
@@ -77,6 +88,7 @@ export async function POST(request: Request) {
       return badRequest("A guest can only be added if someone in your party is attending.");
     }
 
+    // The RSVP form no longer asks for email; still accepted if a client sends one.
     const email = normalizeEmail(body.email);
     if (email && !isValidEmail(email)) {
       return badRequest("That email address doesn't look right.");
@@ -85,22 +97,31 @@ export async function POST(request: Request) {
     const message =
       String(body.message || "").trim().slice(0, MAX_MESSAGE_LENGTH) || null;
 
+    // A mailing address is required (for thank-you cards). A household that already
+    // gave one can leave it out to keep it, or send a new one to replace it.
+    const address = parseAddress(body.address);
+    if (!address.ok) return badRequest(address.error);
+    if (!address.value && !addressFromRow(household)) {
+      return badRequest("Please enter your mailing address so we can send you a thank-you note.");
+    }
+
     await prisma.$transaction([
       ...guests.map((g) =>
         prisma.guest.update({
           where: { id: g.id },
-          data: { attending: answers.get(g.id) },
+          data: { attending: answers.get(g.id), dietary: dietary.get(g.id) ?? null },
         })
       ),
       prisma.guest.deleteMany({ where: { householdId, isPlusOne: true } }),
       prisma.guest.createMany({
-        data: plusOnes.map((p) => ({
+        data: plusOnes.map((p, i) => ({
           householdId,
           firstName: p.firstName,
           lastName: p.lastName,
           nameKey: nameKey(p.firstName, p.lastName),
           isPlusOne: true,
           attending: true,
+          dietary: plusOneDietary[i] ?? null,
         })),
       }),
       prisma.household.update({
@@ -109,6 +130,7 @@ export async function POST(request: Request) {
           message,
           respondedAt: new Date(),
           ...(email ? { email } : {}),
+          ...(address.value ? addressColumns(address.value) : {}),
         },
       }),
     ]);

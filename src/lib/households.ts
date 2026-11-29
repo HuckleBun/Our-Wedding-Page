@@ -1,4 +1,5 @@
 import guestListData from "@/data/guest-list.json";
+import { addressColumns, addressFromRow, addressLines, parseAddress, type MailingAddress } from "@/lib/address";
 import { prisma } from "@/lib/db";
 import type { Guest, Household } from "@prisma/client";
 
@@ -13,6 +14,8 @@ export type HouseholdInput = {
   phone: string | null;
   plusOnes: number;
   notes: string | null;
+  /** null = no address (admin may leave it blank). */
+  address: MailingAddress | null;
   guests: GuestName[];
 };
 
@@ -141,10 +144,16 @@ export function parseHouseholdInput(
     return { ok: false, error: `Plus-ones must be a whole number from 0 to ${MAX_PLUS_ONES}.` };
   }
 
+  const address = parseAddress(entry.address);
+  if (!address.ok) return { ok: false, error: address.error };
+
   const name = String(entry.name ?? "").trim() || defaultHouseholdName(guests);
   const notes = String(entry.notes ?? "").trim() || null;
 
-  return { ok: true, value: { name, email, phone, plusOnes, notes, guests } };
+  return {
+    ok: true,
+    value: { name, email, phone, plusOnes, notes, address: address.value, guests },
+  };
 }
 
 export type HouseholdWithGuests = Household & { guests: Guest[] };
@@ -268,6 +277,7 @@ export async function createHousehold(input: HouseholdInput) {
       phone: input.phone,
       plusOnes: input.plusOnes,
       notes: input.notes,
+      ...addressColumns(input.address),
       guests: {
         create: input.guests.map((g) => ({
           firstName: g.firstName,
@@ -322,6 +332,7 @@ export async function updateHousehold(id: string, input: HouseholdInput) {
         phone: input.phone,
         plusOnes: input.plusOnes,
         notes: input.notes,
+        ...addressColumns(input.address),
       },
     }),
   ]);
@@ -384,6 +395,7 @@ export async function importGuestListFromJson(): Promise<{
       ...input,
       email: input.email ?? existing.email,
       phone: input.phone ?? existing.phone,
+      address: input.address ?? addressFromRow(existing),
       guests: mergedGuests,
     });
     updated += 1;
@@ -433,6 +445,11 @@ export function serializeHousehold(household: HouseholdWithGuests) {
     greeting: householdGreeting(invitedGuests(household)),
     plusOnes: household.plusOnes,
     notes: household.notes,
+    address: addressFromRow(household),
+    addressLines: (() => {
+      const a = addressFromRow(household);
+      return a ? addressLines(a) : null;
+    })(),
     message: household.message,
     respondedAt: household.respondedAt?.toISOString() ?? null,
     status: householdStatus(household),
@@ -442,6 +459,7 @@ export function serializeHousehold(household: HouseholdWithGuests) {
       lastName: g.lastName,
       isPlusOne: g.isPlusOne,
       attending: g.attending,
+      dietary: g.dietary,
     })),
   };
 }

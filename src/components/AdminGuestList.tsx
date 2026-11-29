@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
+import { AddressFields } from "@/components/AddressFields";
 import { AdminTextPanel } from "@/components/AdminTextPanel";
+import { draftFromAddress, emptyAddressDraft, type AddressDraft } from "@/lib/address";
 import type { SerializedHousehold } from "@/lib/households";
 import type { TemplateVars } from "@/lib/template";
 
@@ -14,6 +16,7 @@ type FormState = {
   phone: string;
   plusOnes: number;
   notes: string;
+  address: AddressDraft;
   guests: GuestDraft[];
 };
 
@@ -30,8 +33,51 @@ function emptyForm(): FormState {
     phone: "",
     plusOnes: 0,
     notes: "",
+    address: emptyAddressDraft(),
     guests: [{ key: newKey(), firstName: "", lastName: "" }],
   };
+}
+
+/** Quotes a value for CSV (Excel, Google Sheets, label and card services). */
+function csvCell(value: string): string {
+  return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+}
+
+/** Downloads names + mailing addresses as a CSV for thank-you cards. */
+function downloadAddressCsv(households: SerializedHousehold[]) {
+  const header = [
+    "Household",
+    "Guests",
+    "RSVP",
+    "Address line 1",
+    "Address line 2",
+    "City",
+    "State",
+    "ZIP / postal code",
+    "Country",
+  ];
+  const rows = households.map((h) => [
+    h.name,
+    h.guests.map((g) => `${g.firstName} ${g.lastName}`).join(", "),
+    STATUS_LABEL[h.status],
+    h.address?.line1 ?? "",
+    h.address?.line2 ?? "",
+    h.address?.city ?? "",
+    h.address?.state ?? "",
+    h.address?.postalCode ?? "",
+    h.address?.country ?? "",
+  ]);
+  const csv = [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
+  // BOM so Excel reads accented names correctly.
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "wedding-addresses.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 const STATUS_LABEL: Record<SerializedHousehold["status"], string> = {
@@ -66,13 +112,15 @@ export function AdminGuestList({
     let plusOnes = 0;
     let noEmail = 0;
     let withPhone = 0;
+    let noAddress = 0;
     for (const h of households) {
+      if (!h.address) noAddress += 1;
       guests += h.guests.filter((g) => !g.isPlusOne).length;
       plusOnes += h.plusOnes;
       if (!h.email) noEmail += 1;
       if (h.phone) withPhone += 1;
     }
-    return { guests, plusOnes, noEmail, withPhone };
+    return { guests, plusOnes, noEmail, withPhone, noAddress };
   }, [households]);
 
   const visible = useMemo(() => {
@@ -82,6 +130,7 @@ export function AdminGuestList({
     return households.filter(
       (h) =>
         h.name.toLowerCase().includes(q) ||
+        (h.addressLines ?? []).join(" ").toLowerCase().includes(q) ||
         (h.email ?? "").includes(q) ||
         (digits.length >= 3 && (h.phone ?? "").includes(digits)) ||
         h.guests.some((g) => `${g.firstName} ${g.lastName}`.toLowerCase().includes(q))
@@ -103,6 +152,7 @@ export function AdminGuestList({
       phone: h.phoneDisplay ?? "",
       plusOnes: h.plusOnes,
       notes: h.notes ?? "",
+      address: draftFromAddress(h.address),
       guests: h.guests
         .filter((g) => !g.isPlusOne)
         .map((g) => ({ key: g.id, firstName: g.firstName, lastName: g.lastName })),
@@ -144,6 +194,7 @@ export function AdminGuestList({
             phone: form.phone.trim() || null,
             plusOnes: form.plusOnes,
             notes: form.notes.trim() || null,
+            address: form.address,
             guests: form.guests.map((g) => ({
               firstName: g.firstName.trim(),
               lastName: g.lastName.trim(),
@@ -275,6 +326,12 @@ export function AdminGuestList({
           <strong>{totals.plusOnes}</strong> plus-ones allowed
           {" "}
           · <strong>{totals.withPhone}</strong> with phone
+          {totals.noAddress > 0 ? (
+            <>
+              {" "}
+              · <strong>{totals.noAddress}</strong> without address
+            </>
+          ) : null}
           {totals.noEmail > 0 ? (
             <>
               {" "}
@@ -304,6 +361,14 @@ export function AdminGuestList({
               Send texts ({textable.length})
             </button>
           </span>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => downloadAddressCsv(households)}
+            disabled={households.length === 0}
+          >
+            Export addresses
+          </button>
           <button
             type="button"
             className="btn btn-ghost"
@@ -427,6 +492,19 @@ export function AdminGuestList({
             />
           </div>
 
+          <fieldset className="rsvp-address">
+            <legend className="rsvp-address-title">Mailing address (optional)</legend>
+            <p className="rsvp-address-note">
+              Guests are asked for this when they RSVP. Leave it blank if you don&apos;t have it.
+            </p>
+            <AddressFields
+              idPrefix="hAddr"
+              value={form.address}
+              onChange={(address) => setForm({ ...form, address })}
+              required={false}
+            />
+          </fieldset>
+
           <div className="field">
             <label htmlFor="hNotes">Notes (optional, only you see these)</label>
             <textarea
@@ -457,7 +535,7 @@ export function AdminGuestList({
               id="guestFilter"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              placeholder="Name or email"
+              placeholder="Name, email or address"
             />
           </div>
           <div className="panel" style={{ overflowX: "auto" }}>
@@ -469,6 +547,7 @@ export function AdminGuestList({
                   <th>Plus-ones</th>
                   <th>Email</th>
                   <th>Phone</th>
+                  <th>Mailing address</th>
                   <th>RSVP</th>
                   <th>Notes</th>
                   <th></th>
@@ -487,6 +566,16 @@ export function AdminGuestList({
                     <td>{h.plusOnes || "—"}</td>
                     <td>{h.email || "—"}</td>
                     <td className="admin-nowrap">{h.phoneDisplay || "—"}</td>
+                    <td className="admin-address">
+                      {h.addressLines
+                        ? h.addressLines.map((line, i) => (
+                            <span key={i}>
+                              {i > 0 ? <br /> : null}
+                              {line}
+                            </span>
+                          ))
+                        : "—"}
+                    </td>
                     <td>
                       <span className={`status-badge status-${h.status}`}>
                         {STATUS_LABEL[h.status]}

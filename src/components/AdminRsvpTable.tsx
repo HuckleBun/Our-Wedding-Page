@@ -22,6 +22,7 @@ type GuestRow = {
   isPlusOne: boolean;
   respondedAt: string | null;
   contact: string;
+  dietary: string | null;
 };
 
 function names(guests: SerializedHousehold["guests"]) {
@@ -65,6 +66,7 @@ export function AdminRsvpTable({
           isPlusOne: g.isPlusOne,
           respondedAt: h.respondedAt,
           contact,
+          dietary: g.dietary,
         };
         if (g.attending === true) accepted.push(row);
         else if (g.attending === false) declined.push(row);
@@ -86,7 +88,7 @@ export function AdminRsvpTable({
   const visibleGuests =
     view === "households"
       ? []
-      : guestRows[view].filter((r) => matches(`${r.name} ${r.party}`));
+      : guestRows[view].filter((r) => matches(`${r.name} ${r.party} ${r.dietary ?? ""}`));
 
   const visibleHouseholds = useMemo(
     () =>
@@ -252,6 +254,7 @@ export function AdminRsvpTable({
               <tr>
                 <th>Name</th>
                 <th>Party</th>
+                {view === "accepted" ? <th>Dietary needs</th> : null}
                 {view === "pending" ? <th>Contact</th> : <th>Responded</th>}
               </tr>
             </thead>
@@ -263,6 +266,7 @@ export function AdminRsvpTable({
                     {r.isPlusOne ? <span className="admin-tag">Guest</span> : null}
                   </td>
                   <td>{r.party}</td>
+                  {view === "accepted" ? <td>{r.dietary || "—"}</td> : null}
                   {view === "pending" ? (
                     <td>{r.contact}</td>
                   ) : (

@@ -1,11 +1,13 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { AddressFields } from "@/components/AddressFields";
+import { emptyAddressDraft, type AddressDraft } from "@/lib/address";
 import type { PublicHousehold } from "@/lib/public-household";
 
 type Step = "lookup" | "choose" | "respond" | "done";
 
-type PlusOneDraft = { key: string; firstName: string; lastName: string };
+type PlusOneDraft = { key: string; firstName: string; lastName: string; dietary: string };
 
 function newKey() {
   return Math.random().toString(36).slice(2);
@@ -29,8 +31,11 @@ export function RsvpForm() {
   const [household, setHousehold] = useState<PublicHousehold | null>(null);
   const [answers, setAnswers] = useState<Record<string, boolean | undefined>>({});
   const [plusOnes, setPlusOnes] = useState<PlusOneDraft[]>([]);
-  const [email, setEmail] = useState("");
+  const [dietary, setDietary] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
+  const [address, setAddress] = useState<AddressDraft>(emptyAddressDraft);
+  // A returning household with an address on file keeps it unless they choose to update it.
+  const [editAddress, setEditAddress] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -40,7 +45,10 @@ export function RsvpForm() {
       Object.fromEntries(h.guests.map((g) => [g.id, g.attending ?? undefined]))
     );
     setPlusOnes(h.plusOneGuests.map((g) => ({ key: newKey(), ...g })));
+    setDietary(Object.fromEntries(h.guests.map((g) => [g.id, g.dietary])));
     setMessage(h.message ?? "");
+    setAddress(emptyAddressDraft());
+    setEditAddress(!h.addressHint);
     setError("");
     setStep("respond");
   }
@@ -93,15 +101,17 @@ export function RsvpForm() {
         responses: household.guests.map((g) => ({
           guestId: g.id,
           attending: answers[g.id],
+          dietary: answers[g.id] ? (dietary[g.id] ?? "").trim() : "",
         })),
         plusOneGuests: anyoneAttending
-          ? plusOnes.map(({ firstName, lastName }) => ({
+          ? plusOnes.map(({ firstName, lastName, dietary: needs }) => ({
               firstName: firstName.trim(),
               lastName: lastName.trim(),
+              dietary: needs.trim(),
             }))
           : [],
-        email: email.trim() || null,
         message: message.trim() || null,
+        address: editAddress ? address : null,
       });
       setHousehold(json.household);
       setStep("done");
@@ -247,6 +257,21 @@ export function RsvpForm() {
               Regretfully declines
             </label>
           </div>
+          {answers[guest.id] === true ? (
+            <div className="field rsvp-dietary">
+              <label htmlFor={`dietary_${guest.id}`}>
+                Dietary restrictions or allergies (optional)
+              </label>
+              <input
+                id={`dietary_${guest.id}`}
+                value={dietary[guest.id] ?? ""}
+                onChange={(e) => setDietary({ ...dietary, [guest.id]: e.target.value })}
+                placeholder="e.g. vegetarian, gluten-free, nut allergy"
+                maxLength={200}
+                autoComplete="off"
+              />
+            </div>
+          ) : null}
         </fieldset>
       ))}
 
@@ -300,6 +325,25 @@ export function RsvpForm() {
                   autoComplete="off"
                 />
               </div>
+              <div className="field">
+                <label htmlFor={`plusDietary_${p.key}`}>
+                  Dietary restrictions or allergies (optional)
+                </label>
+                <input
+                  id={`plusDietary_${p.key}`}
+                  value={p.dietary}
+                  onChange={(e) =>
+                    setPlusOnes(
+                      plusOnes.map((x) =>
+                        x.key === p.key ? { ...x, dietary: e.target.value } : x
+                      )
+                    )
+                  }
+                  placeholder="e.g. vegetarian, gluten-free, nut allergy"
+                  maxLength={200}
+                  autoComplete="off"
+                />
+              </div>
             </fieldset>
           ))}
           {canAddPlusOne ? (
@@ -307,7 +351,10 @@ export function RsvpForm() {
               type="button"
               className="btn btn-ghost add-guest-btn"
               onClick={() =>
-                setPlusOnes([...plusOnes, { key: newKey(), firstName: "", lastName: "" }])
+                setPlusOnes([
+                  ...plusOnes,
+                  { key: newKey(), firstName: "", lastName: "", dietary: "" },
+                ])
               }
             >
               Add a guest
@@ -316,16 +363,44 @@ export function RsvpForm() {
         </div>
       ) : null}
 
-      <div className="field">
-        <label htmlFor="rsvpEmail">Email (optional, for a confirmation)</label>
-        <input
-          id="rsvpEmail"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-        />
-      </div>
+      <fieldset className="rsvp-address">
+        <legend className="rsvp-address-title">Mailing address</legend>
+        <p className="rsvp-address-note">
+          So we can send you a thank-you note. We&apos;ll only use it for that.
+        </p>
+        {editAddress ? (
+          <>
+            <AddressFields
+              idPrefix="rsvpAddr"
+              value={address}
+              onChange={setAddress}
+              required
+            />
+            {household.addressHint ? (
+              <button
+                type="button"
+                className="btn btn-ghost rsvp-address-toggle"
+                onClick={() => setEditAddress(false)}
+              >
+                Keep the address we have
+              </button>
+            ) : null}
+          </>
+        ) : (
+          <div className="rsvp-address-onfile">
+            <span>
+              We have your address in <strong>{household.addressHint}</strong>.
+            </span>
+            <button
+              type="button"
+              className="btn btn-ghost rsvp-address-toggle"
+              onClick={() => setEditAddress(true)}
+            >
+              Update it
+            </button>
+          </div>
+        )}
+      </fieldset>
 
       <div className="field">
         <label htmlFor="rsvpMessage">Message to the couple (optional)</label>

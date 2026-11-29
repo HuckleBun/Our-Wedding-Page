@@ -21,6 +21,15 @@ model Household {
   email       String?
   /// Optional mobile number, stored as +15551234567, for texting from the admin Guest list.
   phone       String?
+  /// Mailing address for thank-you cards. Required when a household RSVPs; optional in admin.
+  addressLine1 String?
+  addressLine2 String?
+  city         String?
+  /// US: two-letter state code. Elsewhere: state / province / region, if any.
+  state        String?
+  postalCode   String?
+  /// "United States" for US addresses; otherwise the country the guest typed.
+  country      String?
   /// How many extra, unnamed guests this household may bring.
   plusOnes    Int       @default(0)
   notes       String?
@@ -44,6 +53,8 @@ model Guest {
   isPlusOne   Boolean   @default(false)
   /// null = no response yet.
   attending   Boolean?
+  /// Dietary restrictions or allergies, entered with the RSVP (attending guests only).
+  dietary     String?
 
   @@index([nameKey])
   @@index([householdId])
